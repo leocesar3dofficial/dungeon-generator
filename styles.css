@@ -124,6 +124,25 @@ button { color: inherit; }
 .option-row input:checked + .toggle::after { background: #f1d29d; transform: translateX(12px); }
 .option-row input:focus-visible + .toggle { outline: 2px solid var(--accent-light); outline-offset: 2px; }
 
+.lighting-section { margin-top: 17px; }
+.lighting-section .section-heading { margin-bottom: 11px; }
+.light-parameters { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px 10px; }
+.light-range-label, .light-color-label { display: flex; align-items: center; justify-content: space-between; color: #b9bcb2; font-size: 9px; }
+.light-range-label output { color: var(--accent-light); font: 8px var(--mono); }
+.light-range { grid-column: 1 / -1; margin: 0 0 3px; }
+.light-color-label { grid-column: 1 / -1; }
+.light-color-label input { width: 35px; height: 23px; padding: 2px; border: 1px solid #454c46; border-radius: 3px; background: #191e1c; cursor: pointer; }
+.light-actions { display: flex; gap: 7px; margin-top: 10px; }
+.light-place-button, .light-clear-button { min-height: 30px; border: 1px solid #75603f; border-radius: 3px; background: #191e1c; color: var(--accent-light); font-size: 9px; cursor: pointer; }
+.light-place-button { flex: 1; }
+.light-place-button:hover, .light-place-button[aria-pressed="true"] { background: #30291f; border-color: var(--accent-light); }
+.light-clear-button { padding: 0 10px; color: #a6aa9f; border-color: #4b534a; }
+.light-clear-button:hover:not(:disabled) { border-color: #8b6652; color: #dfaa8e; }
+.light-clear-button:disabled { opacity: .4; cursor: default; }
+.light-place-button:focus-visible, .light-clear-button:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+.light-status { min-height: 13px; margin: 7px 0 0; color: #858c80; font-size: 9px; line-height: 1.45; }
+#dungeon-map.placing-light { cursor: crosshair; }
+
 .generate-button { min-height: 43px; margin-top: 19px; padding: 0 12px; display: flex; align-items: center; gap: 9px; color: #211d16; background: var(--accent-light); border: 1px solid #e4c38f; border-radius: 3px; font-size: 11px; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s; }
 .generate-button:hover { background: #edcb96; transform: translateY(-1px); }
 .generate-button:active { transform: translateY(0); }

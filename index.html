@@ -22,7 +22,7 @@
     <main class="app-shell">
       <aside class="sidebar">
         <div class="sidebar-intro">
-          <p class="eyebrow">MAP WORKSHOP <span>01 — 04</span></p>
+          <p class="eyebrow">MAP WORKSHOP <span>01 — 05</span></p>
           <h1>Build a<br><em>new world.</em></h1>
           <p class="intro-copy">Lay down a path into the unknown. Every map is yours to shape.</p>
         </div>
@@ -83,13 +83,29 @@
           </div>
         </section>
 
+        <section class="control-section lighting-section" aria-labelledby="lighting-title">
+          <div class="section-heading"><h2 id="lighting-title">Point lights</h2><span class="section-index">04</span></div>
+          <div class="light-parameters">
+            <label class="light-range-label" for="light-radius"><span>Radius</span><output id="light-radius-value" for="light-radius">3 tiles</output></label>
+            <input id="light-radius" class="range-input light-range" type="range" min="1" max="8" step="0.5" value="3">
+            <label class="light-range-label" for="light-intensity"><span>Intensity</span><output id="light-intensity-value" for="light-intensity">65%</output></label>
+            <input id="light-intensity" class="range-input light-range" type="range" min="10" max="100" step="5" value="65">
+            <label class="light-color-label" for="light-color"><span>Color</span><input id="light-color" type="color" value="#f6b85d"></label>
+          </div>
+          <div class="light-actions">
+            <button class="light-place-button" id="place-light-button" type="button" aria-pressed="false">Place light</button>
+            <button class="light-clear-button" id="clear-lights-button" type="button" disabled>Clear</button>
+          </div>
+          <p class="light-status" id="light-status" aria-live="polite">Choose parameters, then place a light in a room.</p>
+        </section>
+
         <button class="generate-button" id="generate-button" type="button">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v3M10 14.5v3M2.5 10h3m9 0h3M4.7 4.7l2.1 2.1m6.4 6.4 2.1 2.1m0-10.6-2.1 2.1m-6.4 6.4-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="10" r="3.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
           <span>Generate dungeon</span><kbd>↵</kbd>
         </button>
 
         <section class="legend-section" aria-labelledby="legend-title">
-          <div class="section-heading"><h2 id="legend-title">Tile legend</h2><span class="section-index">04</span></div>
+          <div class="section-heading"><h2 id="legend-title">Tile legend</h2><span class="section-index">05</span></div>
           <div class="legend-items">
             <div class="legend-item"><span class="legend-swatch room-swatch"></span><span>Room tile</span></div>
             <div class="legend-item"><span class="legend-swatch corridor-swatch"></span><span>Passage</span></div>

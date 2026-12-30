@@ -19,6 +19,14 @@ const densityInput = document.querySelector("#density-input");
 const densityValue = document.querySelector("#density-value");
 const doubleToggle = document.querySelector("#double-toggle");
 const largeToggle = document.querySelector("#large-toggle");
+const lightRadiusInput = document.querySelector("#light-radius");
+const lightRadiusValue = document.querySelector("#light-radius-value");
+const lightIntensityInput = document.querySelector("#light-intensity");
+const lightIntensityValue = document.querySelector("#light-intensity-value");
+const lightColorInput = document.querySelector("#light-color");
+const placeLightButton = document.querySelector("#place-light-button");
+const clearLightsButton = document.querySelector("#clear-lights-button");
+const lightStatus = document.querySelector("#light-status");
 const gridButton = document.querySelector("#grid-button");
 const tilesetInput = document.querySelector("#tileset-input");
 const tilesetStatus = document.querySelector("#tileset-status");
@@ -32,6 +40,7 @@ let mapState = null;
 let zoom = 1;
 let gridVisible = true;
 let tilesetLoadId = 0;
+let placingLights = false;
 
 function hashSeed(value) {
   const text = String(value);
@@ -80,7 +89,7 @@ function roomDimensions(kind, random) {
 }
 
 function createRoom(kind, x, y, width, height, id) {
-  return { kind, x, y, width, height, id, doors: [] };
+  return { kind, x, y, width, height, id, doors: [], lights: [] };
 }
 
 function portIndex(length) {
@@ -270,6 +279,8 @@ function makeDungeon() {
 
   renderMap();
   updateStats();
+  setLightPlacement(false);
+  updateLightControls();
 }
 
 function fillRoomCells(state, room) {
@@ -552,6 +563,8 @@ function renderMap() {
     }
   }
 
+  drawPointLights();
+
   if (gridVisible) {
     ctx.strokeStyle = "rgba(46, 49, 42, .25)";
     ctx.lineWidth = 0.45;
@@ -569,6 +582,63 @@ function renderMap() {
   zoomReadout.textContent = `${Math.round(zoom * 100)}%`;
   dimensionReadout.textContent = `${mapState.width} × ${mapState.height} TILES`;
   canvas.setAttribute("aria-label", `Generated dungeon map, ${mapState.width} tiles wide and ${mapState.height} tiles high`);
+}
+
+function drawPointLights() {
+  for (const room of mapState.rooms) {
+    for (const light of room.lights) {
+      const match = light.color.match(/^#([0-9a-f]{6})$/i);
+      if (!match) continue;
+      const hex = match[1];
+      const red = Number.parseInt(hex.slice(0, 2), 16);
+      const green = Number.parseInt(hex.slice(2, 4), 16);
+      const blue = Number.parseInt(hex.slice(4, 6), 16);
+      const x = light.x * TILE_SIZE;
+      const y = light.y * TILE_SIZE;
+      const radius = light.radius * TILE_SIZE;
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, `rgba(${red}, ${green}, ${blue}, ${light.intensity * 0.6})`);
+      gradient.addColorStop(0.45, `rgba(${red}, ${green}, ${blue}, ${light.intensity * 0.24})`);
+      gradient.addColorStop(1, `rgba(${red}, ${green}, ${blue}, 0)`);
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = gradient;
+      ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.beginPath();
+      ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${red}, ${green}, ${blue}, 0.95)`;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 242, 208, .9)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+function lightCount() {
+  return mapState.rooms.reduce((count, room) => count + room.lights.length, 0);
+}
+
+function updateLightControls() {
+  const count = lightCount();
+  clearLightsButton.disabled = count === 0;
+  if (placingLights) {
+    lightStatus.textContent = `Click a room to place a light. ${count} placed.`;
+  } else if (count > 0) {
+    lightStatus.textContent = `${count} point light${count === 1 ? "" : "s"} placed.`;
+  } else {
+    lightStatus.textContent = "Choose parameters, then place a light in a room.";
+  }
+}
+
+function setLightPlacement(active) {
+  placingLights = active;
+  placeLightButton.setAttribute("aria-pressed", String(active));
+  placeLightButton.textContent = active ? "Done placing" : "Place light";
+  canvas.classList.toggle("placing-light", active);
+  updateLightControls();
 }
 
 function drawRoomLabel(room) {
@@ -649,6 +719,43 @@ document.querySelector("#zoom-in").addEventListener("click", () => changeZoom(0.
 document.querySelector("#zoom-out").addEventListener("click", () => changeZoom(-0.1));
 document.querySelector("#fit-button").addEventListener("click", fitMap);
 document.querySelector("#download-button").addEventListener("click", downloadMap);
+placeLightButton.addEventListener("click", () => setLightPlacement(!placingLights));
+clearLightsButton.addEventListener("click", () => {
+  const removedCount = lightCount();
+  for (const room of mapState.rooms) room.lights = [];
+  renderMap();
+  updateLightControls();
+  if (removedCount > 0) {
+    lightStatus.textContent = `${removedCount} point light${removedCount === 1 ? "" : "s"} cleared.`;
+  }
+});
+canvas.addEventListener("click", (event) => {
+  if (!placingLights || !mapState) return;
+  const bounds = canvas.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / (zoom * TILE_SIZE);
+  const y = (event.clientY - bounds.top) / (zoom * TILE_SIZE);
+  const room = mapState.roomCells.get(`${Math.floor(x)},${Math.floor(y)}`);
+  if (!room) {
+    lightStatus.textContent = "Point lights can only be placed inside a room.";
+    return;
+  }
+
+  room.lights.push({
+    x,
+    y,
+    radius: Number(lightRadiusInput.value),
+    intensity: Number(lightIntensityInput.value) / 100,
+    color: lightColorInput.value
+  });
+  renderMap();
+  updateLightControls();
+});
+lightRadiusInput.addEventListener("input", () => {
+  lightRadiusValue.textContent = `${lightRadiusInput.value} tiles`;
+});
+lightIntensityInput.addEventListener("input", () => {
+  lightIntensityValue.textContent = `${lightIntensityInput.value}%`;
+});
 document.querySelector("#choose-tileset").addEventListener("click", () => tilesetInput.click());
 tilesetInput.addEventListener("change", () => loadTileset(Array.from(tilesetInput.files || [])));
 clearTilesetButton.addEventListener("click", clearTileset);
